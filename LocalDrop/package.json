@@ -1,0 +1,10 @@
+{
+  "name": "localdrop-lan",
+  "version": "1.7.0",
+  "private": true,
+  "type": "module",
+  "description": "Resumable browser uploads, HTTPS downloads and local file imports into a categorized inbox",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs", "remote": "node pickup.mjs", "public-link": "node server.mjs --public-link", "import": "node import.mjs", "test": "node --test" },
+  "optionalDependencies": { "playwright": "1.62.1" }
+}
