@@ -24,5 +24,13 @@ outputs/
 .localdrop/
 Inbox/
 LocalDrop/LocalDrop/
+# A checkout at ~/LocalDrop can also be the default inbox.
+/视频/
+/图片/
+/3D模型/
+/音频/
+/文档/
+/压缩包/
+/其他/
 test-results/
 playwright-report/
