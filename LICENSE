@@ -1,0 +1,51 @@
+LocalDrop Attribution License 1.0
+Copyright (c) 2026 AlphaWill0
+
+LocalDrop by AlphaWill0 - https://github.com/AlphaWill0/LocalDrop
+
+1. Permission
+
+Subject to the conditions below, you may use, copy, modify, integrate, host
+and distribute LocalDrop, in whole or in part, worldwide and without charge,
+for personal, internal or commercial purposes. This license covers the code,
+documentation and assets in this repository that the copyright holder has
+the right to license. Third-party materials retain their own licenses.
+
+2. Required attribution
+
+Every use, including use of a single component or a modified version, must
+credit LocalDrop, AlphaWill0 and the original repository. Keep the following
+credit intact, including the full URL. Make the URL clickable where the
+format supports links.
+
+LocalDrop by AlphaWill0 - https://github.com/AlphaWill0/LocalDrop
+
+Apply all of the following conditions that describe your use.
+
+* Keep this license, including its copyright notice and credit, with your
+  copy. For use solely by you, this satisfies the attribution requirement.
+  No public announcement is required.
+* If you provide LocalDrop or its functionality to others, including within
+  an organization or through a product, integration or hosted service, make
+  the credit readily accessible to those users in the interface or in the
+  accompanying documentation. An About page, README or third-party notices
+  page is sufficient. This applies even if you distribute no software.
+* If you distribute source code or binaries containing any part of LocalDrop,
+  include this license with each distribution. For a modified version, clearly
+  identify it as modified. A link to a fork alone does not replace the credit.
+
+3. Files and outputs
+
+This license imposes no attribution requirement on files merely transferred
+with LocalDrop or on work created from those files. If an output incorporates
+LocalDrop itself, the conditions above still apply to that portion.
+
+4. Warranty and liability
+
+LocalDrop is provided as is, without express or implied warranties, including
+merchantability, fitness for a particular purpose and non-infringement.
+To the extent permitted by law, the copyright holder and contributors are
+not liable for claims, damages or losses arising from the use of LocalDrop.
+
+The English text governs. A Simplified Chinese translation is available in
+LICENSE.zh-CN.md in the original repository.
