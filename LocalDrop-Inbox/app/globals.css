@@ -1,0 +1,65 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: #14243b; background: #f5f8fc; }
+body, h1, h2, p { margin: 0; }
+header { background: #fff; border-bottom: 1px solid #e3e9f2; }
+.bar, main { width: min(740px, 100% - 40px); margin: auto; }
+.bar, .bar strong, .mark, .private, .actions, button, .heading, .row, .fileIcon, .empty, footer, .meta .saved, .meta .ready { display: flex; align-items: center; gap: 8px; }
+.bar, .heading { justify-content: space-between; }
+.bar { height: 70px; }
+.bar strong { font-size: 1.25rem; letter-spacing: -.55px; gap: 11px; }
+.mark, .fileIcon { width: 35px; height: 35px; border-radius: 10px; background: #255ce2; color: white; justify-content: center; flex: none; }
+.private, p, footer, .empty { color: #566981; line-height: 1.6; }
+.private, .hint, .meta p, footer, .plain { font-size: .875rem; }
+.intro { padding: 44px 0 25px; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.1rem); letter-spacing: -.8px; margin-bottom: 8px; }
+h2 { font-size: 1.15rem; }
+.drop, .list { background: white; border-radius: 20px; border: 1px solid #dee6f0; box-shadow: 0 5px 18px #223d7605; }
+.drop { padding: 40px 16px 30px; text-align: center; border: 1.5px dashed #a7bfec; background: linear-gradient(165deg, #fff, #f0f6ff); }
+.drop.over { background: #e3efff; border-color: #255ce2; }
+.art { height: 78px; display: flex; justify-content: center; align-items: center; margin-bottom: 18px; }
+.art span { display: grid; place-items: center; width: 58px; height: 68px; border-radius: 13px; border: 2px solid white; box-shadow: 0 4px 14px #183a7820; color: #087971; background: #d4f6ed; transform: translate(7px, 5px) rotate(-17deg); }
+.art span:nth-child(2) { background: #285fea; color: #fff; transform: translateY(-5px) rotate(4deg); z-index: 1; width: 66px; height: 76px; }
+.art span:nth-child(2) svg { width: 32px; height: 32px; }
+.art span:last-child { color: #894316; background: #ffdfba; transform: translate(-7px, 5px) rotate(17deg); }
+.actions { justify-content: center; gap: 14px; margin: 21px 0 17px; }
+button { cursor: pointer; background: white; font: inherit; font-weight: 550; color: #1d3656; border: 1px solid #d2ddea; border-radius: 12px; min-height: 48px; justify-content: center; padding: 0 25px; }
+button:hover { filter: brightness(.96); }
+button:focus-visible { outline: 3px solid #78a2ff; outline-offset: 3px; }
+button:disabled { opacity: .6; cursor: wait; }
+button svg { width: 20px; height: 20px; }
+.primary { background: #225adc; color: white; border-color: #225adc; }
+.plain { padding: 0 5px; background: transparent; color: #235cc9; border: none; min-height: 42px; flex-shrink: 0; }
+.plain svg, .meta p svg, footer svg { width: 16px; height: 16px; flex: none; }
+.heading { margin: 24px 0 9px; }
+.list:empty, .mobile { display: none; }
+.row { gap: 15px; padding: 18px 22px; }
+.row + .row { border-top: 1px solid #e7edf5; }
+.meta { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.meta b { font-weight: 600; }
+.meta p { margin-top: 4px; }
+.fileIcon { background: #edf3ff; color: #2760d7; width: 42px; height: 46px; }
+.empty { justify-content: center; flex-direction: column; padding: 29px; font-size: .94rem; }
+.meta .saved { color: #087456; }
+.meta .ready { color: #265cb2; }
+.complete { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 12px 14px; background: #e0f6ed; color: #09644d; border-radius: 12px; }
+.complete svg { flex: none; }
+.error, [role=alert] { color: #ae331f; }
+[role=alert] { margin: 10px 0; }
+progress { accent-color: #255ce2; width: 100%; height: 8px; }
+footer { justify-content: center; padding: 20px 0 calc(35px + env(safe-area-inset-bottom)); }
+@media (max-width: 560px) {
+  .bar, main { width: calc(100% - 32px); }
+  .bar { height: 60px; }
+  .intro { padding: 26px 0 18px; }
+  .drop { padding: 28px 16px 20px; }
+  .actions { flex-direction: column-reverse; gap: 10px; margin: 17px 0 13px; }
+  .actions button { width: 100%; background: #225adc; color: white; border-color: #225adc; }
+  .actions .primary { background: white; color: #1d3656; border-color: #d2ddea; }
+  .desktop { display: none; }
+  .mobile { display: inline; }
+  .row { padding: 16px 13px; gap: 11px; }
+  .fileIcon { width: 34px; height: 39px; }
+  .heading { margin-top: 15px; }
+  footer { align-items: flex-start; }
+  footer svg { margin-top: 3px; }
+}
