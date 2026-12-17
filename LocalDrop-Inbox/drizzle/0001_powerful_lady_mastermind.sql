@@ -1,0 +1,1 @@
+ALTER TABLE `transfers` ADD `cleaned` integer DEFAULT false NOT NULL;
