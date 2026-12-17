@@ -4,9 +4,15 @@
 
 # LocalDrop
 
-用浏览器把手机或笔记本上的大文件传到自己的电脑。直接从 iPhone 相册选一段长视频，或从笔记本拖入一个 3D 模型。网络中断后可以续传，收件端按类型和本地日期自动归档，重名文件不会互相覆盖。
+**Agent 已经收到任务，8 GB 的原片却还在手机里。**
 
-**[下载源码 ZIP](https://github.com/AlphaWill0/LocalDrop/archive/refs/heads/main.zip)** · [接收端手册](LocalDrop/README.zh-CN.md) · [私有收件箱部署](LocalDrop-Inbox/README.zh-CN.md)
+「把这段访谈剪成 30 秒的预告片。」你在手机上发出这句话，工作室 Mac 上的 Agent 几秒就能收到。可原片超过了会话附件上限，酒店 Wi-Fi 又总在上传途中断线，Mac 旁边也没人能点「接收」。
+
+**LocalDrop 把原文件送到运行 Agent 的那台电脑。** 提前配置好[私有收件箱](LocalDrop-Inbox/README.zh-CN.md)，出门后用浏览器打开就能传。从 iPhone 相册选原片，或从笔记本拖入 3D 工程，断线后从上次确认的位置续传。即使 Mac 正在休眠，重新联网后也会自动取件。
+
+看到「已存到 Mac」，点「复制给助手」，把路径粘贴回原来的会话。有权访问该目录的 Agent 就能打开指定的原片。整个过程，会话里只需发一行路径。
+
+**[下载源码 ZIP](https://github.com/AlphaWill0/LocalDrop/archive/refs/heads/main.zip)** · [接收端手册](LocalDrop/README.zh-CN.md) · [私有收件箱部署](LocalDrop-Inbox/README.zh-CN.md) · [许可与署名](#许可与署名)
 
 ## 先用同一个 Wi-Fi 试一下
 
@@ -21,7 +27,11 @@ cd LocalDrop
 node server.mjs
 ```
 
-默认收件箱是用户主目录下的 `~/LocalDrop/`。请把源码和收件箱放在不同目录。如果源码已经在这个位置，请先设置 `LOCALDROP_DIR` 指向仓库外的目录。带贴图的模型工程建议先压缩成 ZIP。
+## 文件存在哪里
+
+默认收件箱是用户主目录下的 `~/LocalDrop/`。LocalDrop 按文件类型和本地日期归档，遇到重名文件会加序号，回执里也会带上这个序号，方便 Agent 区分不同版本。
+
+请把源码和收件箱放在不同目录。如果源码已经在这个位置，请先设置 `LOCALDROP_DIR` 指向仓库外的目录。带贴图的模型工程建议先压缩成 ZIP。
 
 ```text
 ~/LocalDrop/
@@ -46,3 +56,13 @@ node server.mjs
 - 私有站点使用 HTTPS，云端可以读取暂存内容。未传完的分块会保留，归档后仍保留文件名、大小、时间和相对路径等传输记录。请勿公开站点或提交部署配置、日志、凭据、收件目录。
 
 接收电脑也可以[导入本地文件或 HTTPS 直链](LocalDrop/README.zh-CN.md#从链接或本地文件收件)。想参与开发，请参阅[开发与测试](LocalDrop/README.zh-CN.md#开发与分享)。
+
+## 许可与署名
+
+**任何使用 LocalDrop 的场景都必须注明原仓库。** [LocalDrop 署名许可](LICENSE.zh-CN.md)适用于个人使用、团队内部部署和商业使用，也涵盖修改版、产品集成和托管服务。分发时须随附许可。如果他人会使用你的部署或集成，请在界面或使用文档中提供容易找到的署名。
+
+可将下列署名复制到项目 README、「关于」页面或第三方声明中。
+
+> LocalDrop by AlphaWill0 - <https://github.com/AlphaWill0/LocalDrop>
+
+仅供个人使用时，随工具保留所附许可即可。你传输的文件以及用这些文件创作的作品无需署名。

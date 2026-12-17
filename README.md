@@ -4,9 +4,15 @@
 
 # LocalDrop
 
-**Send large files from a browser to your computer.** Pick a long video from iPhone Photos or drag a 3D model from your laptop. If the connection drops, LocalDrop resumes from the last confirmed chunk. Your computer files each delivery by type and date, keeping both copies when names collide.
+**Your agent has the task. The footage is still on your phone.**
 
-**[Download ZIP](https://github.com/AlphaWill0/LocalDrop/archive/refs/heads/main.zip)** · [Receiver guide](LocalDrop/README.md) · [Private inbox setup](LocalDrop-Inbox/README.md)
+“Cut this interview into a 30-second trailer.” The message reaches the agent on your studio Mac in seconds. The 8 GB recording is still on your iPhone. It exceeds the chat attachment limit, the upload keeps dropping on hotel Wi-Fi, and nobody is at the Mac to accept a transfer.
+
+**LocalDrop gets the original file onto the computer where your agent runs.** Set up a [private inbox](LocalDrop-Inbox/README.md) once. Then open it in a browser, pick footage from Photos or drag in a 3D project from your laptop. Uploads resume from the last confirmed chunk. If the Mac is asleep, it picks up the file when it reconnects.
+
+Once the receipt says **已存到 Mac** (Saved to Mac), tap **复制给助手** (Copy for agent) and paste the path into your conversation. An agent with access to that folder can open the exact file. Only the path needs to go through chat.
+
+**[Download ZIP](https://github.com/AlphaWill0/LocalDrop/archive/refs/heads/main.zip)** · [Receiver guide](LocalDrop/README.md) · [Private inbox setup](LocalDrop-Inbox/README.md) · [License and attribution](#license-and-attribution)
 
 ## Try it on the same Wi-Fi
 
@@ -23,6 +29,8 @@ The receiving computer needs [Node.js 20 or later](https://nodejs.org/). Local t
 3. **Send a file.** Choose Photos & Videos (照片和视频), browse Files (选择文件), or drop files into the browser. Wait for Delivered (已送达), then open the inbox (打开收件箱) on the receiver. Press Ctrl+C in the terminal when you are done receiving.
 
 ## Where files land
+
+LocalDrop sorts files by type and local date. If two files share a name, it adds a number to keep both. The receipt includes that number, so your agent can tell the two versions apart.
 
 ```text
 ~/LocalDrop/
@@ -49,3 +57,13 @@ The private inbox may ask you to sign in with the ChatGPT account that owns the 
 - **Know what the site retains.** The private inbox uses HTTPS and can read staged files. It removes chunks after confirmed delivery. Unfinished uploads and receipt details such as names, sizes, timestamps and relative paths can remain. Keep deployment settings, credentials, logs and inbox contents out of Git.
 
 The receiver can also [import local files and direct HTTPS downloads](LocalDrop/README.md#import-files). See [development and testing](LocalDrop/README.md#development-and-testing) to run the suites locally.
+
+## License and attribution
+
+**Every use of LocalDrop requires credit to the original repository.** The [LocalDrop Attribution License](LICENSE) covers personal, internal and commercial use, including modified versions, integrations and hosted services. Keep the license with copies. If others use your deployment or integration, make the credit easy for them to find in the interface or documentation.
+
+Copy this credit into your README, About page or third-party notices.
+
+> LocalDrop by AlphaWill0 - <https://github.com/AlphaWill0/LocalDrop>
+
+For personal use, keeping the included license with the tool is sufficient. The attribution requirement does not apply to the files you transfer or the work you make from them.

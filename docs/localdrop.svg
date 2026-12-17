@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
   <title id="title">LocalDrop</title>
-  <desc id="desc">A video resumes at 72 percent and a chair model has reached the computer.</desc>
+  <desc id="desc">The agent has the task. LocalDrop resumes the video upload at 72 percent and has saved a 3D model to the receiving computer.</desc>
   <defs>
     <linearGradient id="night" x2="1" y2=".4">
       <stop stop-color="#091731"/><stop offset="1" stop-color="#123d83"/>
@@ -24,9 +24,9 @@
       <rect width="60" height="60" rx="17" fill="#316fff"/>
       <path d="M13 35v8q0 4 4 4h26q4 0 4-4v-8M30 12v24m-10-10 10 10 10-10" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
       <text x="79" y="44" fill="white" font-size="43" font-weight="700" letter-spacing="-1.8">LocalDrop</text>
-      <text y="142" fill="white" font-size="54" font-weight="700" letter-spacing="-2">Large files.</text>
-      <text y="204" fill="#a5dcff" font-size="54" font-weight="700" letter-spacing="-2">Right to your desk.</text>
-      <text y="264" fill="#c0d6f9" font-size="22">Send from a browser. Resume on reconnect.</text>
+      <text y="142" fill="white" font-size="45" font-weight="700" letter-spacing="-1.5">Your agent has the task.</text>
+      <text y="204" fill="#a5dcff" font-size="45" font-weight="700" letter-spacing="-1.5">Send it the files.</text>
+      <text y="264" fill="#c0d6f9" font-size="22">From your browser to your agent’s computer.</text>
     </g>
     <g transform="translate(628 61)">
       <rect x="1" y="13" width="502" height="280" rx="24" fill="#001638" opacity=".32"/>
