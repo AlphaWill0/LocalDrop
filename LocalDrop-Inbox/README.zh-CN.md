@@ -1,6 +1,8 @@
 # 配置自己的远程收件箱
 
-[English](README.md) · **简体中文**　|　[返回 LocalDrop](../README.zh-CN.md)
+[English](README.md) · **简体中文** · [返回 LocalDrop](../README.zh-CN.md) · [使用须署名](../LICENSE.zh-CN.md)
+
+LocalDrop by AlphaWill0 - <https://github.com/AlphaWill0/LocalDrop>
 
 这是一套可选的 ChatGPT Sites 网页模板。只在同一网络内传文件时，直接使用[接收端](../LocalDrop/README.zh-CN.md)即可。异地收件需要支持 Vinext、Cloudflare Workers、D1、R2 和服务访问的 Sites 账号，以及一台运行 Node.js 20 或更新版本的接收电脑。
 

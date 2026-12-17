@@ -1,6 +1,8 @@
 # LocalDrop 接收端手册
 
-[English](README.md) · **简体中文** · [返回 LocalDrop](../README.zh-CN.md) · [私有收件箱部署](../LocalDrop-Inbox/README.zh-CN.md)
+[English](README.md) · **简体中文** · [返回 LocalDrop](../README.zh-CN.md) · [私有收件箱部署](../LocalDrop-Inbox/README.zh-CN.md) · [使用须署名](../LICENSE.zh-CN.md)
+
+LocalDrop by AlphaWill0 - <https://github.com/AlphaWill0/LocalDrop>
 
 把手机或笔记本上的文件送到自己的电脑，按文件类型和收件日期自动归档。接收端需要 Node.js 20 或更高版本。限时公网链接另需 cloudflared，实验性的 iCloud 照片取件另需浏览器组件。发送端只要有浏览器即可。
 

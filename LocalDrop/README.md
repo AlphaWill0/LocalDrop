@@ -1,6 +1,8 @@
 # LocalDrop receiver guide
 
-**English** · [简体中文](README.zh-CN.md) · [Overview](../README.md) · [Private inbox setup](../LocalDrop-Inbox/README.md)
+**English** · [简体中文](README.zh-CN.md) · [Overview](../README.md) · [Private inbox setup](../LocalDrop-Inbox/README.md) · [Attribution required](../LICENSE)
+
+LocalDrop by AlphaWill0 - <https://github.com/AlphaWill0/LocalDrop>
 
 Run the commands in this guide from the **LocalDrop/** subdirectory on the receiving computer. You need [Node.js 20 or later](https://nodejs.org/). A phone or laptop sending files needs only a browser. The interface uses Chinese labels, shown alongside their English translations below.
 

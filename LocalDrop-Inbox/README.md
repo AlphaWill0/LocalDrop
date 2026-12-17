@@ -1,6 +1,8 @@
 # Private inbox setup
 
-**English** · [简体中文](README.zh-CN.md) · [Back to LocalDrop](../README.md)
+**English** · [简体中文](README.zh-CN.md) · [Back to LocalDrop](../README.md) · [Attribution required](../LICENSE)
+
+LocalDrop by AlphaWill0 - <https://github.com/AlphaWill0/LocalDrop>
 
 Use this optional template to send files while your computer is asleep. A private ChatGPT Site holds the upload until your computer reconnects. For direct transfers, skip this setup and use the [receiver guide](../LocalDrop/README.md).
 
