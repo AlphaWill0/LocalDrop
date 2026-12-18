@@ -1,4 +1,4 @@
-import { blockSize, digest, type Transfer } from "./transfer";
+import { blockSize, digest, uploadSize, type Transfer } from "./transfer";
 
 const endpoint = "/api/transfers";
 const headers = { "X-LocalDrop": "1" };
@@ -41,18 +41,28 @@ export async function inboxRequest<T>(query = "", body?: object, signal?: AbortS
   }
 }
 
-function put(id: string, offset: number, hash: string, bytes: ArrayBuffer, signal: AbortSignal, progress: Progress) {
+function put(id: string, offset: number, hash: string, bytes: ArrayBuffer, signal: AbortSignal, progress: Progress, blockHash?: string) {
   signal.throwIfAborted();
   const xhr = new XMLHttpRequest();
-  const cancel = () => xhr.abort();
+  let cancel: () => void;
   let timer: ReturnType<typeof setTimeout>;
   let sent = 0;
+  let lastProgress = Date.now();
+  function recover() {
+    if (!document.hidden && Date.now() - lastProgress >= 15000) cancel();
+  }
   function watch() {
+    lastProgress = Date.now();
     clearTimeout(timer);
-    timer = setTimeout(cancel, 90000);
+    timer = setTimeout(cancel, 45000);
   }
   return new Promise<Transfer>((resolve, reject) => {
-    xhr.open("PUT", endpoint + "?id=" + id + "&offset=" + offset);
+    cancel = () => {
+      reject(signal.reason ?? new TransferError("连接中断", 0));
+      xhr.abort();
+    };
+    xhr.open("PUT", endpoint + "?id=" + id + "&offset=" + offset + (blockHash ? "&action=piece" : ""));
+    if (blockHash) xhr.setRequestHeader("X-Block-SHA256", blockHash);
     xhr.setRequestHeader("X-LocalDrop", "1");
     xhr.setRequestHeader("X-SHA256", hash);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
@@ -66,13 +76,15 @@ function put(id: string, offset: number, hash: string, bytes: ArrayBuffer, signa
       try { resolve(decode<Transfer>(xhr.status, xhr.responseText)); }
       catch (error) { reject(error); }
     };
-    xhr.onerror = xhr.onabort = () => reject(signal.reason ?? new TransferError("连接中断", 0));
+    xhr.onerror = xhr.onabort = xhr.ontimeout = () => reject(signal.reason ?? new TransferError("连接中断", 0));
     signal.addEventListener("abort", cancel, { once: true });
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", recover);
     watch();
     xhr.send(bytes);
   }).finally(() => {
     clearTimeout(timer);
     signal.removeEventListener("abort", cancel);
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", recover);
   });
 }
 
@@ -97,6 +109,22 @@ function wait(signal: AbortSignal, ms: number) {
 
 const blockHashes = new WeakMap<File, string[]>();
 
+function readBlock(blob: Blob, signal: AbortSignal) {
+  const cancel = () => rejectRead(signal.reason);
+  let rejectRead: (reason: unknown) => void;
+  let timer: ReturnType<typeof setTimeout>;
+  // A photo-library read can stall independently of the network request.
+  return new Promise<ArrayBuffer>((resolve, reject) => {
+    rejectRead = reject;
+    signal.addEventListener("abort", cancel, { once: true });
+    timer = setTimeout(() => reject(new Error("读取文件超时，请保持页面在前台并重试。仍无法读取时，请重新选择原文件。")), 60000);
+    blob.arrayBuffer().then(resolve, () => reject(new Error("无法读取文件，请重新选择原文件续传。")));
+  }).finally(() => {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", cancel);
+  });
+}
+
 export class FileMismatchError extends Error {
   constructor() { super("与原文件不一致，请重新选择原文件"); }
 }
@@ -109,26 +137,36 @@ export async function send(file: File, signal: AbortSignal, progress: Progress, 
   for (let start = hashes.length * blockSize; start < size; start += blockSize) {
     signal.throwIfAborted();
     progress("正在识别文件", start, undefined, 0);
-    hashes[start / blockSize] = await digest(await file.slice(start, start + blockSize).arrayBuffer());
+    hashes[start / blockSize] = await digest(await readBlock(file.slice(start, start + blockSize), signal));
   }
   signal.throwIfAborted();
   const id = await digest(new TextEncoder().encode(JSON.stringify([name, size, hashes])).buffer);
   signal.throwIfAborted();
   if (expectedId !== undefined && id !== expectedId) throw new FileMismatchError();
   let offset = 0, retries = 0;
+  let small = false;
   for (;;) {
     signal.throwIfAborted();
     try {
       progress("核对已传进度", offset, id);
       let state = await inboxRequest<Transfer>("?action=start&id=" + id, { name, size }, signal);
+      if (state.offset > offset) retries = 0;
       offset = state.offset;
+      if (offset < size && offset % uploadSize) throw new Error("续传位置异常，请刷新页面后重试");
+      // Keep full blocks for fast connections. Resume unfinished large files in smaller steps.
+      small ||= offset % blockSize !== 0 || (offset > 0 && size >= 64 * 1024 * 1024);
       while (offset < size) {
         signal.throwIfAborted();
-        progress("正在上传", offset, id);
-        const bytes = await file.slice(offset, offset + blockSize).arrayBuffer();
-        state = await put(id, offset, hashes[offset / blockSize], bytes, signal, progress);
+        const blockHash = hashes[Math.floor(offset / blockSize)];
+        progress("正在读取下一段", offset, id);
+        const bytes = await readBlock(file.slice(offset, offset + (small ? uploadSize : blockSize)), signal);
+        const hash = small ? await digest(bytes) : blockHash;
+        progress(small ? "正在分段上传" : "正在上传", offset, id);
+        const started = Date.now();
+        state = await put(id, offset, hash, bytes, signal, progress, small ? blockHash : undefined);
         if (state.offset !== offset + bytes.byteLength) throw new Error("进度异常，请重新选择原文件");
         offset = state.offset;
+        if (Date.now() - started >= 10000) small = true;
         retries = 0;
       }
       if (state.status !== "ready" && state.status !== "saved") throw new Error("收件箱还未确认，请重试");
@@ -137,7 +175,8 @@ export async function send(file: File, signal: AbortSignal, progress: Progress, 
       signal.throwIfAborted();
       if (!(error instanceof TransferError) || ![0, 408, 409, 429, 500, 502, 503, 504, 524].includes(error.status)) throw error;
       if (error.status === 409 && retries >= 4) throw error;
-      progress("连接中断，自动续传中", offset, id);
+      small = true;
+      progress("连接中断，正在自动续传（第 " + (retries + 1) + " 次）", offset, id);
       await wait(signal, Math.min(15000, 1000 * 2 ** Math.min(4, retries++)));
     }
   }
