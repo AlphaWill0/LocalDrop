@@ -19,7 +19,7 @@ const hooks = registerHooks({
   },
 });
 const { send } = await import(sender.href);
-const { blockSize } = await import(transfer.href);
+const { blockSize, uploadSize } = await import(transfer.href);
 hooks.deregister();
 
 function video(secondByte = 0) {
@@ -28,7 +28,7 @@ function video(secondByte = 0) {
   return new File([bytes], 'trip.MOV', { lastModified: 1 });
 }
 
-function mockInbox(t, initialOffset) {
+function mockInbox(t, initialOffset, loseFirstReceipt = false) {
   const starts = [], uploads = [];
   let offset = initialOffset, file;
   const receipt = () => ({ ...file, offset, status: offset === file.size ? 'ready' : 'uploading' });
@@ -59,12 +59,68 @@ function mockInbox(t, initialOffset) {
       this.upload.onprogress({ loaded: bytes.byteLength });
       if (this.aborted) return;
       offset += bytes.byteLength;
+      if (loseFirstReceipt && uploads.length === 1) return this.onerror();
       this.responseText = JSON.stringify(receipt());
       this.onload();
     }
   };
   return { starts, uploads };
 }
+
+test('a large video resumes at 56 MiB and a lost receipt does not resend the next piece', async t => {
+  const file = new File([new Uint8Array(64 * uploadSize + 15)], 'trip.MOV');
+  const inbox = mockInbox(t, 56 * uploadSize, true);
+  for (const name of ['window', 'document']) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    globalThis[name] = new EventTarget();
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, name, original);
+      else delete globalThis[name];
+    });
+  }
+  const result = await send(file, new AbortController().signal, () => {});
+  assert.deepEqual(inbox.starts, [result.id, result.id]);
+  assert.deepEqual(inbox.uploads.map(index => index * blockSize / uploadSize), [56, 57, 58, 59, 60, 61, 62, 63, 64]);
+  assert.equal(result.offset, file.size);
+  assert.equal(result.status, 'ready');
+});
+
+test('resuming inside a block sends only the missing pieces and the short tail', async t => {
+  const file = video();
+  const inbox = mockInbox(t, 2 * blockSize + uploadSize);
+  const result = await send(file, new AbortController().signal, () => {});
+  assert.deepEqual(inbox.uploads.map(index => index * blockSize / uploadSize), [9, 10, 11, 12]);
+  assert.equal(result.offset, file.size);
+  assert.equal(result.status, 'ready');
+});
+
+test('pausing a stalled photo read releases the queue before the read completes', async t => {
+  const file = video();
+  const inbox = mockInbox(t, 0);
+  const controller = new AbortController();
+  const read = Promise.withResolvers();
+  t.mock.method(file, 'slice', () => ({ arrayBuffer: () => read.promise }));
+  const sending = send(file, controller.signal, () => {});
+  controller.abort();
+  await assert.rejects(sending, { name: 'AbortError' });
+  read.resolve(new ArrayBuffer(1));
+  assert.deepEqual(inbox.starts, []);
+});
+
+test('a stalled read times out and retry starts from the stored offset', async t => {
+  const file = video();
+  const inbox = mockInbox(t, blockSize);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const read = t.mock.method(file, 'slice', () => ({ arrayBuffer: () => new Promise(() => {}) }));
+  const sending = send(file, new AbortController().signal, () => {});
+  t.mock.timers.tick(60000);
+  await assert.rejects(sending, /读取文件超时/);
+  assert.deepEqual(inbox.starts, []);
+  read.mock.restore();
+  const result = await send(file, new AbortController().signal, () => {});
+  assert.deepEqual(inbox.uploads, [1, 2, 3]);
+  assert.equal(result.status, 'ready');
+});
 
 test('resuming identification reads only blocks that have not been hashed', async t => {
   const file = video();
