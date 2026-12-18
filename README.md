@@ -14,6 +14,18 @@ Once the receipt says **已存到 Mac** (Saved to Mac), tap **复制给助手** 
 
 **[Download ZIP](https://github.com/AlphaWill0/LocalDrop/archive/refs/heads/main.zip)** · [Receiver guide](LocalDrop/README.md) · [Private inbox setup](LocalDrop-Inbox/README.md) · [License and attribution](#license-and-attribution)
 
+## When a 12-minute video stalls at 56 MB
+
+An iPhone upload showed **56 MB of 2.1 GB** for hours. The agent had the editing instructions, but the Mac had no video to open. The confusing part was deciding whether to wait or start over. **云端已收** (Received by the cloud) tells you how much the inbox has saved. That number can still be there long after the sending tab has closed.
+
+| What the private inbox shows | What to do |
+| --- | --- |
+| 正在识别文件 (Checking the file) or 等待云端确认 (Waiting for confirmation) | Keep Safari in front and the phone unlocked. Reading the original and sending bytes can both take time before the cloud counter advances. |
+| 本页未在上传 (This tab is idle) | Check whether another tab is sending. If none is, tap **选原文件续传** (Resume with original) beside the record and select the same unedited file. Watch for **56 MB → 57 MB → 58 MB** after verification. |
+| 已上传，等待 Mac 取件 (Waiting for pickup) | The site has the whole file. You can close the tab once the rest of the batch has uploaded. **已存到 Mac** confirms the agent can use the saved copy. |
+
+The [private inbox](LocalDrop-Inbox/README.md#recover-an-interrupted-upload) switches to 1 MiB pieces on slow connections and when resuming large files. If a reply gets lost, the browser asks the site how much it kept before sending more.
+
 ## Try it on the same Wi-Fi
 
 The receiving computer needs [Node.js 20 or later](https://nodejs.org/). Local transfers work without an npm install or an account. The sender only needs a browser. The interface and folder names are in Chinese, so the steps below include the labels you will see.
