@@ -44,11 +44,13 @@ A [Cloudflare Quick Tunnel](https://developers.cloudflare.com/cloudflare-one/net
 [Deploy your own private site and configure pickup](../LocalDrop-Inbox/README.md) once. Starting the local server alone does not create a hosted inbox. Keep access restricted to your account. Everyone admitted to the site shares its queue and receipts.
 
 1. Open the site's address in Safari and sign in with the account that owns it. To keep it handy, choose **Share → Add to Home Screen**. On a laptop, open the same address and drag files onto the page.
-2. Select your files and keep the page in the foreground. If the page closes, reopen it and choose Select original (选原文件) beside the unfinished transfer. A different file triggers a mismatch warning. If no record was created, choose the original from the main picker.
+2. Select your files and keep the page in the foreground. If the page closes, reopen it and choose **选原文件续传** (Resume with original) beside the unfinished transfer. A different file triggers a mismatch warning. If no record was created, choose the original from the main picker.
 3. Wait for **本批文件已全部上传，可以关闭页面。** before closing the tab. At that point the whole batch has reached the site. Your computer can collect it later.
 
 | Receipt | Meaning |
 | --- | --- |
+| 云端已收 | The site has confirmed this much data. Bytes marked 已发送 may still be in flight. |
+| 本页未在上传 | This tab is idle. If no other tab is sending, [resume with the original file](../LocalDrop-Inbox/README.md#recover-an-interrupted-upload). |
 | 已上传，等待 Mac 取件 | Uploaded to the site and waiting for pickup. |
 | 已存到 Mac | Verified and saved on the computer. The receipt shows the archived path. |
 | 复制给助手 | Copies the relative path, including any suffix added for duplicate names. Paste it only where you intend to share it. |

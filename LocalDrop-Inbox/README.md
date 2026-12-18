@@ -37,3 +37,13 @@ The macOS service uses the current user's login Keychain. If it is locked, picku
 Upload a small, non-sensitive file. **已上传，等待 Mac 取件** means the site has the file. **已存到 Mac** means the computer has saved it. Run `node server.mjs --latest` in the receiver directory with the same inbox setting and open the reported file to check its contents.
 
 Uploads use HTTPS. The site can read staged data. It clears chunks after the receiver acknowledges the archive, while receipts retain the filename, size, timestamps and relative path. Incomplete uploads also use cloud storage.
+
+## Recover an interrupted upload
+
+**Check the sending tab first.** A record can show **云端已收 56 MB** (56 MB saved) even after Safari has closed. The Mac can only collect a complete file. If the number is still climbing in another tab, leave that tab open and keep the phone unlocked.
+
+1. **If the tab is idle** (本页未在上传) and no other tab is sending, tap **选原文件续传** beside the record. Select the same unedited original. For a paused job, tap **继续** instead.
+2. **While the file is being checked** (正在识别文件), the browser reads the original to verify its contents. This can take time without increasing the cloud counter. If a read stalls for 60 seconds, tap **重试** after the timeout. If Photos keeps exporting a different version, use the exact original from Files. A changed copy cannot resume the old transfer.
+3. **Watch the cloud counter.** Bytes marked **已发送** have left the browser and may still be awaiting confirmation. After 45 seconds without upload progress or a reply, the page retries and checks the saved offset. iOS can suspend the page, so keep Safari in the foreground until the whole batch finishes.
+
+On slow connections, after a retry, or when resuming a file of at least 64 MiB from a saved offset, the browser sends pieces of up to 1 MiB. The site verifies each piece and reassembles the original SHA-256-checked blocks of up to 4 MiB. Existing receivers and partial uploads keep working. When upgrading a site, deploy the page and API together and keep the existing database and bucket.
