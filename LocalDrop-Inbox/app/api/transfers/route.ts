@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { transfers } from "@/db/schema";
-import { blockSize, digest } from "@/lib/transfer";
+import { blockSize, digest, uploadSize } from "@/lib/transfer";
 
 export const dynamic = "force-dynamic";
 const hex = /^[a-f0-9]{64}$/;
@@ -62,25 +62,55 @@ async function handle(request: Request) {
   const value = url.searchParams.get("offset");
   if (request.method === "GET" && value === null) return json(item);
   const offset = Number(value);
-  if (value === null || !Number.isSafeInteger(offset) || offset < 0 || offset >= item.size || offset % blockSize) return fail("分块位置无效");
-  const objectKey = key(id, offset);
+  const small = request.method === "PUT" && action === "piece";
+  if (value === null || !Number.isSafeInteger(offset) || offset < 0 || offset >= item.size || offset % (small ? uploadSize : blockSize)) return fail("分块位置无效");
+  const base = offset - offset % blockSize;
+  const objectKey = key(id, base);
   if (request.method === "GET" && item.status === "ready") {
     const part = await bucket.get(objectKey);
     if (!part || !part.customMetadata?.sha256) return fail("找不到分块", 503);
     return new Response(part.body, { headers: { ...headers, "Content-Type": "application/octet-stream", "X-SHA256": part.customMetadata.sha256 } });
   }
   if (request.method !== "PUT" || item.status !== "uploading" || offset !== item.offset) return fail("请重新确认进度", 409);
-  const length = Math.min(blockSize, item.size - offset);
+  const length = Math.min(small ? uploadSize : blockSize, item.size - offset);
   const hash = request.headers.get("X-SHA256");
   if (!hash || !hex.test(hash) || Number(request.headers.get("content-length")) !== length) return fail("分块长度或校验信息无效");
-  const bytes = await request.arrayBuffer();
+  let bytes = await request.arrayBuffer();
   if (bytes.byteLength !== length || await digest(bytes) !== hash) return fail("分块校验失败", 422);
-  const written = await bucket.put(objectKey, bytes, { onlyIf: { etagDoesNotMatch: "*" }, customMetadata: { sha256: hash } });
-  if (!written && (await bucket.head(objectKey))?.customMetadata?.sha256 !== hash) return fail("原文件已变化，请重新选择", 422);
   const next = offset + length;
+  const end = Math.min(base + blockSize, item.size);
+  const blockHash = small ? request.headers.get("X-Block-SHA256") : hash;
+  if (!blockHash || !hex.test(blockHash)) return fail("缺少完整分块校验信息");
+  // Keep the original 4 MiB keys and hashes for existing receivers and old uploads.
+  const pieceKey = (position: number) => objectKey + "/piece-" + position;
+  if (next === end && offset > base) {
+    const joined = new Uint8Array(end - base);
+    for (let position = base; position < offset; position += uploadSize) {
+      const part = await bucket.get(pieceKey(position));
+      if (!part || part.size !== uploadSize) return fail("暂时无法读取已传分段", 503);
+      if (part.customMetadata?.blockHash !== blockHash) return fail("原文件已变化，请重新选择", 422);
+      joined.set(new Uint8Array(await part.arrayBuffer()), position - base);
+    }
+    joined.set(new Uint8Array(bytes), offset - base);
+    bytes = joined.buffer;
+  }
+  if (next === end && small && await digest(bytes) !== blockHash) return fail("完整分块校验失败，请重新选择原文件", 422);
+  const target = next === end ? objectKey : pieceKey(offset);
+  const sha256 = next === end ? blockHash : hash;
+  const written = await bucket.put(target, bytes, { onlyIf: { etagDoesNotMatch: "*" }, customMetadata: { sha256, blockHash } });
+  if (!written) {
+    const stored = (await bucket.head(target))?.customMetadata;
+    if (stored?.sha256 !== sha256 || (next < end && stored.blockHash !== blockHash)) return fail("原文件已变化，请重新选择", 422);
+  }
   const [result] = await db.update(transfers).set({ offset: next, updated, status: next === item.size ? "ready" : "uploading" })
     .where(and(match, eq(transfers.offset, offset), eq(transfers.status, "uploading"))).returning();
-  return result ? json(result) : fail("上传进度已变化", 409);
+  if (!result) return fail("上传进度已变化", 409);
+  if (next === end && offset > base) {
+    const pieces = Array.from({ length: (offset - base) / uploadSize }, (_, i) => pieceKey(base + i * uploadSize));
+    // The normal post-archive cleanup also covers pieces left by an interrupted request.
+    await bucket.delete(pieces);
+  }
+  return json(result);
 }
 
 async function route(request: Request) {

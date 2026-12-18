@@ -1,4 +1,5 @@
 export const blockSize = 4 * 1024 * 1024;
+export const uploadSize = 1024 * 1024;
 
 export type Transfer = {
   id: string;
