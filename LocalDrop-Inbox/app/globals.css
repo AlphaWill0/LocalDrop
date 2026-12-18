@@ -34,6 +34,7 @@ button svg { width: 20px; height: 20px; }
 .list:empty, .mobile { display: none; }
 .row { gap: 15px; padding: 18px 22px; }
 .row + .row { border-top: 1px solid #e7edf5; }
+.jobActions { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
 .meta { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .meta b { font-weight: 600; }
 .meta p { margin-top: 4px; }

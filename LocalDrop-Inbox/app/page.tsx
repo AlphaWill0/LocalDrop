@@ -33,6 +33,20 @@ function FileIcon({ name }: { name: string }) {
   return <span className="fileIcon"><Icon size={21} /></span>;
 }
 
+function ChooseOriginal({ name, onSelect }: { name: string; onSelect: (file: File) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  return <>
+    <button className="plain" onClick={() => input.current?.click()}>选原文件续传</button>
+    <input ref={input} type="file" hidden aria-label={"续传 " + name}
+      accept={[Video, Image].includes(iconFor(name)) ? "image/*,video/*" : undefined}
+      onChange={e => {
+        const file = e.target.files?.[0];
+        if (file) onSelect(file);
+        e.target.value = "";
+      }} />
+  </>;
+}
+
 function useWakeLock(active: boolean) {
   useEffect(() => {
     if (!active || !navigator.wakeLock) return;
@@ -137,9 +151,9 @@ export default function Home() {
         repaint();
         try {
           const receipt = await send(job.file, controller.signal, (message, sent, id, confirmed) => {
-            job.message = message;
-            job.sent = sent;
-            job.confirmed = confirmed ?? sent;
+            job.message = id ? message : message + " · " + Math.floor(100 * sent / job.file.size) + "%";
+            job.sent = id ? sent : 0;
+            job.confirmed = Math.max(job.confirmed, confirmed ?? sent);
             if (id) job.id = id;
             repaint();
           }, job.id);
@@ -161,15 +175,31 @@ export default function Home() {
       }
     } finally { running.current = false; }
   }
-  function enqueue(selected: FileList | null, id?: string) {
+  function enqueue(selected: FileList | File[] | null, resume?: Transfer) {
     if (!selected?.length) return;
+    if (resume && (selected[0].size !== resume.size || selected[0].name !== resume.name)) {
+      setDropError("文件名或大小与原文件不一致，请重新选择原文件。");
+      return;
+    }
     setDropError("");
     setComplete(false);
     for (const file of Array.from(selected)) {
-      queue.current.push({ key: crypto.randomUUID(), file, id, message: "等待上传", state: "waiting", sent: 0, confirmed: 0 });
+      const offset = resume?.offset ?? 0;
+      queue.current.push({ key: crypto.randomUUID(), file, id: resume?.id, message: "等待上传", state: "waiting", sent: offset, confirmed: offset });
     }
     repaint();
     void pump();
+  }
+  function reselect(key: string, file: File) {
+    const job = queue.current.find(j => j.key === key);
+    if (!job || job.state !== "failed") return;
+    if (file.size !== job.file.size || file.name !== job.file.name) {
+      setDropError("文件名或大小与原文件不一致，请重新选择原文件。");
+      return;
+    }
+    setDropError("");
+    job.file = file;
+    toggle(key);
   }
   function toggle(key: string) {
     const job = queue.current.find(j => j.key === key);
@@ -198,7 +228,7 @@ export default function Home() {
         <div className="actions"><button className="primary" onClick={() => files.current?.click()}><FolderOpen />选择文件</button><button onClick={() => media.current?.click()}><Images />照片和视频</button></div>
         <input ref={files} type="file" multiple hidden aria-label="文件" onChange={e => { enqueue(e.target.files); e.target.value = ""; }} />
         <input ref={media} type="file" accept="image/*,video/*" multiple hidden aria-label="相册" onChange={e => { enqueue(e.target.files); e.target.value = ""; }} />
-        <p className="hint">支持多选和断点续传。上传时请保持页面在前台。</p>
+        <p className="hint">支持多选和断点续传。上传完成前请保持页面在前台，避免锁屏。</p>
       </section>
       {dropError && <p role="alert">{dropError}</p>}
       {complete && !jobs.length && !dropError && <p className="complete" role="status"><CheckCircle2 size={20} />本批文件已全部上传，可以关闭页面。</p>}
@@ -207,21 +237,25 @@ export default function Home() {
       <section className="list" aria-label="传输记录">
         {jobs.map(job => {
           const stop = job.state === "sending" || job.state === "waiting";
-          const percent = job.file.size ? Math.min(99, Math.floor(100 * job.sent / job.file.size)) : 0;
+          const percent = job.file.size ? Math.min(99.9, Math.floor(1000 * job.confirmed / job.file.size) / 10) : 0;
           return <div className="row" key={job.key}><FileIcon name={job.file.name} /><div className="meta"><b>{job.file.name}</b>
-            <p className={job.state === "failed" ? "error" : ""}>{job.message} · {percent}% · {format(job.file.size)}</p><progress value={percent} max={100} aria-label={job.file.name} /></div>
-            <button className="plain" onClick={() => toggle(job.key)}>{stop ? <Pause /> : <Play />}{stop ? "暂停" : job.state === "failed" ? "重试" : "继续"}</button></div>;
+            <p className={job.state === "failed" ? "error" : ""}>{job.message}</p>
+            {job.state === "sending" && job.sent > job.confirmed && <p>已发送 {format(job.sent)}，等待云端确认</p>}
+            <p>云端已收 {format(job.confirmed)} / {format(job.file.size)} · {percent}%</p>
+            <progress value={percent} max={100} aria-label={"云端已收 " + job.file.name} /></div>
+            <div className="jobActions">
+              <button className="plain" onClick={() => toggle(job.key)}>{stop ? <Pause /> : <Play />}{stop ? "暂停" : job.state === "failed" ? "重试" : "继续"}</button>
+              {job.state === "failed" && <ChooseOriginal name={job.file.name} onSelect={file => reselect(job.key, file)} />}
+            </div></div>;
         })}
         {history?.map(row => <div className="row" key={row.id}><FileIcon name={row.name} /><div className="meta"><b>{row.name}</b>
           <p>{format(row.size)} · {new Date(row.updated).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
-          {row.status === "saved" ? <p className="saved"><CheckCircle2 />已存到 Mac · {row.path}</p> : row.status === "ready" ? <p className="ready"><CloudCheck />已上传，等待 Mac 取件。</p> : <p>已上传 {format(row.offset)}，重新选择原文件可续传</p>}
+          {row.status === "saved" ? <p className="saved"><CheckCircle2 />已存到 Mac · {row.path}</p> : row.status === "ready" ? <p className="ready"><CloudCheck />已上传，等待 Mac 取件。</p> : <>
+            <p className="ready">本页未在上传 · 云端已收 {format(row.offset)}</p>
+            <p>如果其他页面也已停止，请选回原文件继续。</p>
+          </>}
         </div>
-        {row.status === "uploading" && <>
-          <button className="plain" onClick={() => document.getElementById("resume-" + row.id)?.click()}>选原文件</button>
-          <input id={"resume-" + row.id} type="file" hidden aria-label={"续传 " + row.name}
-            accept={[Video, Image].includes(iconFor(row.name)) ? "image/*,video/*" : undefined}
-            onChange={e => { enqueue(e.target.files, row.id); e.target.value = ""; }} />
-        </>}
+        {row.status === "uploading" && <ChooseOriginal name={row.name} onSelect={file => enqueue([file], row)} />}
         {row.status === "saved" && row.path && <CopyPath path={row.path} />}
         </div>)}
         {!jobs.length && !history?.length && !notice && <div className="empty"><Files size={26} />{recent ? "还没有传输记录" : "正在读取传输记录…"}</div>}
